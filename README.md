@@ -8,7 +8,7 @@ own normal), and see the expected change in newly displaced people, with a 95 % 
 chart compares the model with what IDMC actually recorded, and a response curve shows the
 relationship across all countries.
 
-Live page (after GitHub Pages is enabled): `https://<account>.github.io/<repo>/`
+Live page: https://bychoi28.github.io/climate-displacement-simulator/
 
 ## What the model is
 

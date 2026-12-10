@@ -9,7 +9,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-URL = 'http://localhost:8765/index.html'
+URL = __import__('os').environ.get('SIM_URL', 'http://localhost:8765/index.html')
 D = json.load(open(Path(__file__).resolve().parents[1] / 'docs/data/sim.json'))
 pak = next(c for c in D['countries'] if c['iso3'] == 'PAK')
 bF, bS = D['beta']
@@ -22,7 +22,7 @@ with sync_playwright() as p:
         page.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.goto(URL)
-        page.wait_for_selector('#base:not(:empty)')
+        page.wait_for_function("document.getElementById('base').textContent !== '–'")
         assert page.inner_text('#base') != '–', 'data did not load'
         assert not page.evaluate('document.documentElement.scrollWidth > innerWidth'), f'{name}: horizontal scroll'
         assert not errors, errors
