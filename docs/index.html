@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Climate–Displacement Simulator</title>
+<meta name="description" content="Explore how flood and storm hazard exposure relate to disaster displacement in 199 countries, 2008–2022.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>Climate–Displacement Simulator</h1>
+    <p class="lead">How much more displacement follows a wetter or stormier year? Pick a country, move the sliders, and compare with what actually happened in 2008–2022.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- 1. Controls -->
+  <section class="card" aria-labelledby="h-controls">
+    <h2 id="h-controls">1. Choose a country and a scenario</h2>
+    <div class="controls">
+      <label class="field">Country
+        <select id="country"></select>
+      </label>
+
+      <label class="field"><span>Flood hazard: <b id="f-val">+1.0</b> SD</span>
+        <input id="f" type="range" min="-2" max="3" step="0.1" value="1">
+        <span class="hint">Heavy rain, 5-day rain, moisture transport, rainfall extremes</span>
+      </label>
+
+      <label class="field"><span>Storm hazard: <b id="s-val">+0.0</b> SD</span>
+        <input id="s" type="range" min="-2" max="3" step="0.1" value="0">
+        <span class="hint">Strong wind, low pressure</span>
+      </label>
+    </div>
+
+    <div class="presets">
+      <span>Quick scenarios:</span>
+      <button data-f="0" data-s="0">Typical year</button>
+      <button data-f="-1" data-s="0">Dry year</button>
+      <button data-f="1" data-s="0">Wet year (+1 SD)</button>
+      <button data-f="2" data-s="0">Very wet (+2 SD)</button>
+      <button data-f="1" data-s="1.5">Wet and stormy</button>
+      <label class="inline">Replay a real year:
+        <select id="replay"></select>
+      </label>
+    </div>
+    <p class="note">“SD” is measured against the chosen country’s own 2008–2022 variation, so +1 means a year that is one standard deviation wetter (or stormier) than that country usually is.</p>
+  </section>
+
+  <!-- 2. Result -->
+  <section class="card" aria-labelledby="h-result">
+    <h2 id="h-result">2. What the model expects</h2>
+    <div class="result" aria-live="polite">
+      <div class="stat">
+        <div class="k">Typical year</div>
+        <div class="v" id="base">–</div>
+        <div class="u">people newly displaced</div>
+      </div>
+      <div class="stat main">
+        <div class="k">This scenario</div>
+        <div class="v" id="scen">–</div>
+        <div class="u" id="scen-range">–</div>
+      </div>
+      <div class="stat">
+        <div class="k">Change vs. typical</div>
+        <div class="v" id="mult">–</div>
+        <div class="u" id="mult-range">–</div>
+      </div>
+    </div>
+    <p id="reading" class="reading"></p>
+  </section>
+
+  <!-- 3. Charts -->
+  <section class="grid2">
+    <div class="card">
+      <h2>3. Replay: model vs. what was reported</h2>
+      <p class="note" id="replay-note"></p>
+      <div class="chart"><canvas id="c-replay"></canvas></div>
+    </div>
+    <div class="card">
+      <h2>4. Response curve (all countries)</h2>
+      <p class="note">Change in displacement as flood hazard rises, with storm hazard held at the slider value. Shaded band = 95 % interval.</p>
+      <div class="chart"><canvas id="c-curve"></canvas></div>
+    </div>
+  </section>
+
+  <!-- 4. About -->
+  <section class="card" id="about" aria-labelledby="h-about">
+    <h2 id="h-about">How to read this</h2>
+    <ul class="plain">
+      <li><b>Data.</b> New weather-related disaster displacements (floods, storms and similar) per country and year from IDMC, 2008–2022. Hazard exposure is built from ERA5 reanalysis (extreme rain, 5-day rain, atmospheric moisture transport, wind, low pressure), weighted by where people live.</li>
+      <li><b>Model.</b> A two-way fixed-effects regression of log(1 + displaced) on a flood index and a storm index, with a separate baseline for every country and every year. Each index is a z-score within the country, so the model compares a country with <i>itself</i> in other years.</li>
+      <li><b>Result.</b> <span id="about-nums"></span> Fitted jointly; the manuscript reports the two indices one at a time (flood ×<span id="s-f"></span>, storm ×<span id="s-s"></span> per SD).</li>
+      <li><b>Intervals.</b> Resampling countries 1,000 times; the band for any slider setting is the 2.5–97.5 percentile of those draws.</li>
+      <li><b>Limits.</b> This is an association within countries, not a forecast or a causal experiment. The page does not predict a specific future event, and reported displacement also depends on how well each country’s events were recorded. “Typical year” is the geometric mean over 2008–2022, which is lower than the arithmetic average because a few huge events dominate.</li>
+    </ul>
+    <p class="note">Research prototype based on: B. Choi, <i>Nonlinear Climate–Migration Dynamics Revealed by Interpretable Machine Learning</i> (manuscript). Code and data sources: see the repository README.</p>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  Boyoon Choi · Data: IDMC (weather-related disaster displacement), ERA5 (ECMWF/Copernicus) · MIT license
+</footer>
+
+<script src="vendor/chart.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
